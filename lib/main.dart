@@ -1,128 +1,119 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const StudentGradeBook());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class Student {
+  final String name;
+  final String subject;
+  final double grade;
+
+  const Student({
+    required this.name,
+    required this.subject,
+    required this.grade,
+  });
+}
+
+class StudentGradeBook extends StatelessWidget {
+  const StudentGradeBook({super.key});
+
+  final List<Student> students = const [
+    Student(name: 'Alice Johnson', subject: 'Math', grade: 92),
+    Student(name: 'Bob Smith', subject: 'Science', grade: 85),
+    Student(name: 'Charlie Brown', subject: 'English', grade: 78),
+    Student(name: 'Diana Ross', subject: 'History', grade: 88),
+    Student(name: 'Ethan Hunt', subject: 'Physics', grade: 95),
+  ];
+
+  void _showGradeDialog(BuildContext context, Student student) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Icon(
+          Icons.check_circle_outline,
+          color: Colors.green,
+          size: 50,
+        ),
+        content: Text(
+          '${student.name} scored ${student.grade} in ${student.subject}!',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB23A48),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Student Grade Book',
+      debugShowCheckedModeBanner: false,
       home: Scaffold(
         appBar: AppBar(
-          title: Text(
+          title: const Text(
             'Student Grade Book',
-            style: TextStyle(fontSize: 20, letterSpacing: 2),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
-          backgroundColor: const Color.fromARGB(255, 173, 216, 230),
+          backgroundColor: const Color(0xFFB23A48),
+          centerTitle: true,
         ),
-        body: ListView(
-          children: const [
-            MyListItem(
-              subjectName: 'Mathematics',
-              imageUrl: 'assets/images/math.jpg',
-              grade: 'A+',
-              marks: 95,
-            ),
-            MyListItem(
-              subjectName: 'Science',
-              imageUrl: 'assets/images/pythics.jpg',
-              grade: 'A',
-              marks: 90,
-            ),
-            MyListItem(
-              subjectName: 'English',
-              imageUrl: 'assets/images/english.jpg',
-              grade: 'B+',
-              marks: 85,
-            ),
-            MyListItem(
-              subjectName: 'Computer Science',
-              imageUrl: 'assets/images/computer.jpg',
-              grade: 'A+',
-              marks: 98,
-            ),
-            MyListItem(
-              subjectName: 'History',
-              imageUrl: 'assets/images/history.jpg',
-              grade: 'B',
-              marks: 80,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class MyListItem extends StatelessWidget {
-  final String subjectName, imageUrl, grade;
-  final double marks;
-
-  const MyListItem({
-    super.key,
-    required this.subjectName,
-    required this.imageUrl,
-    required this.grade,
-    required this.marks,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final percentFormat = NumberFormat("#0.0", "en_IN");
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Colors.grey, width: 0.5),
-      ),
-      elevation: 1,
-      color: Colors.white,
-      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            color: Colors.grey[200],
-            width: 130,
-            height: 130,
-            child: Image.asset(imageUrl, width: 110, height: 100, fit: BoxFit.cover),
-          ),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                subjectName,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+        body: ListView.builder(
+          itemCount: students.length,
+          itemBuilder: (context, index) {
+            final s = students[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: const Color(0xFFB23A48),
+                    child: Text(
+                      s.name[0],
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                  title: Text(
+                    s.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    '${s.subject} - Grade: ${s.grade}',
+                    style: const TextStyle(color: Colors.black54),
+                  ),
+                  trailing: ElevatedButton(
+                    onPressed: () => _showGradeDialog(context, s),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
+                    ),
+                    child: const Text(
+                      'View Grade',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                "Marks: ${percentFormat.format(marks)}%",
-                style: const TextStyle(fontSize: 16),
-              ),
-              Text(
-                "Grade: $grade",
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('View Details'),
-              ),
-            ],
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
