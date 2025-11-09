@@ -1,118 +1,195 @@
 import 'package:flutter/material.dart';
-
 void main() {
-  runApp(const StudentGradeBook());
+  runApp(const MyApp());
 }
-
-class Student {
-  final String name;
-  final String subject;
-  final double grade;
-
-  const Student({
-    required this.name,
-    required this.subject,
-    required this.grade,
-  });
-}
-
-class StudentGradeBook extends StatelessWidget {
-  const StudentGradeBook({super.key});
-
-  final List<Student> students = const [
-    Student(name: 'Alice Johnson', subject: 'Math', grade: 92),
-    Student(name: 'Bob Smith', subject: 'Science', grade: 85),
-    Student(name: 'Charlie Brown', subject: 'English', grade: 78),
-    Student(name: 'Diana Ross', subject: 'History', grade: 88),
-    Student(name: 'Ethan Hunt', subject: 'Physics', grade: 95),
-  ];
-
-  void _showGradeDialog(BuildContext context, Student student) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Icon(
-          Icons.check_circle_outline,
-          color: Colors.green,
-          size: 50,
-        ),
-        content: Text(
-          '${student.name} scored ${student.grade} in ${student.subject}!',
-          textAlign: TextAlign.center,
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFB23A48),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Student Grade Book',
+      title: 'Language Translator',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Student Grade Book',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: const Color(0xFFB23A48),
-          centerTitle: true,
+      home: const TranslatorScreen(),
+    );
+  }
+}
+class TranslatorScreen extends StatefulWidget {
+  const TranslatorScreen({super.key});
+  @override
+  State<TranslatorScreen> createState() => _TranslatorScreenState();
+}
+class _TranslatorScreenState extends State<TranslatorScreen> {
+  final TextEditingController inputController = TextEditingController();
+  String selectedFrom = 'English';
+  String selectedTo = 'Spanish';
+  String translatedText = '';
+  // Dynamic list
+  final List<Map<String, String>> translations = [];
+  final List<String> languages = [
+    'English',
+    'Spanish',
+    'French',
+    'German',
+    'Hindi',
+    'Telugu',
+    'Tamil',
+    'Tamil',
+  ];
+
+  void translateText() {
+    if (inputController.text.trim().isEmpty) return;
+
+    setState(() {
+      translatedText = "Translated ($selectedTo): ${inputController.text}";
+
+      translations.add({
+        "from": selectedFrom,
+        "to": selectedTo,
+        "text": inputController.text,
+        "translated": translatedText,
+      });
+
+      inputController.clear();
+    });
+  }
+
+  void removeTranslation(int index) {
+    setState(() {
+      translations.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          ' Language Translator',
+          style: TextStyle(color: Colors.white),
         ),
-        body: ListView.builder(
-          itemCount: students.length,
-          itemBuilder: (context, index) {
-            final s = students[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: const Color(0xFFB23A48),
-                    child: Text(
-                      s.name[0],
-                      style: const TextStyle(color: Colors.white),
+        backgroundColor: Colors.deepPurple,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              "Enter text to translate",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 10),
+
+            TextField(
+              controller: inputController,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                hintText: "Type something...",
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: selectedFrom,
+                    decoration: const InputDecoration(
+                      labelText: "From",
+                      border: OutlineInputBorder(),
                     ),
-                  ),
-                  title: Text(
-                    s.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    '${s.subject} - Grade: ${s.grade}',
-                    style: const TextStyle(color: Colors.black54),
-                  ),
-                  trailing: ElevatedButton(
-                    onPressed: () => _showGradeDialog(context, s),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
-                    ),
-                    child: const Text(
-                      'View Grade',
-                      style: TextStyle(color: Colors.white),
-                    ),
+                    items: languages
+                        .map((lang) =>
+                            DropdownMenuItem(value: lang, child: Text(lang)))
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedFrom = value!;
+                      });
+                    },
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: selectedTo,
+                    decoration: const InputDecoration(
+                      labelText: "To",
+                      border: OutlineInputBorder(),
+                    ),
+                    items: languages
+                        .map((lang) =>
+                            DropdownMenuItem(value: lang, child: Text(lang)))
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedTo = value!;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+
+            ElevatedButton.icon(
+              onPressed: translateText,
+              icon: const Icon(Icons.translate),
+              label: const Text("Translate"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepPurple,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                textStyle:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-            );
-          },
+            ),
+            const SizedBox(height: 20),
+
+            // Dynamic ListView
+            Expanded(
+              child: translations.isEmpty
+                  ? const Center(
+                      child: Text(
+                        "No translations yet! 👇",
+                        style: TextStyle(color: Colors.grey, fontSize: 16),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: translations.length,
+                      itemBuilder: (context, index) {
+                        final translation = translations[index];
+                        return Card(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          elevation: 3,
+                          child: ListTile(
+                            title: Text(
+                              "${translation['from']} → ${translation['to']}",
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.deepPurple),
+                            ),
+                            subtitle: Text(
+                              translation['translated']!,
+                              style: const TextStyle(fontSize: 15),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () => removeTranslation(index),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
         ),
       ),
     );
